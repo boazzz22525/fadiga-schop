@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fadiga Shop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>Fadiga Shop</h1>
+        <div class="panier">
+            🛒 Panier (<span id="count">0</span>)
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h2>Bienvenue dans notre boutique en ligne</h2>
+        <p>Découvrez nos produits de qualité</p>
+        <a href="#produits" class="btn">Voir les produits</a>
+    </section>
+
+    <!-- PRODUITS -->
+    <section id="produits" class="produits">
+        <div class="produit">
+            <h3>Chaussures Sport</h3>
+            <p>Prix : 25 000 FCFA</p>
+            <button onclick="ajouterAuPanier('Chaussures Sport', 25000)">Acheter</button>
+        </div>
+        <div class="produit">
+            <h3>Montre Élégante</h3>
+            <p>Prix : 15 000 FCFA</p>
+            <button onclick="ajouterAuPanier('Montre Élégante', 15000)">Acheter</button>
+        </div>
+        <div class="produit">
+            <h3>Sac à dos</h3>
+            <p>Prix : 10 000 FCFA</p>
+            <button onclick="ajouterAuPanier('Sac à dos', 10000)">Acheter</button>
+        </div>
+    </section>
+
+    <!-- PANIER -->
+    <section id="panier-section">
+        <h2>Votre Panier</h2>
+        <ul id="liste-panier"></ul>
+        <h3>Total : <span id="total">0</span> FCFA</h3>
+        <button onclick="payer()">Payer maintenant</button>
+    </section>
+
+    <!-- SCRIPT -->
+    <script>
+        let panier = JSON.parse(localStorage.getItem("panier")) || [];
+
+        function sauvegarderPanier() {
+            localStorage.setItem("panier", JSON.stringify(panier));
+        }
+
+        function ajouterAuPanier(nom, prix) {
+            panier.push({nom: nom, prix: prix});
+            sauvegarderPanier();
+            afficherPanier();
+        }
+
+        function afficherPanier() {
+            let liste = document.getElementById("liste-panier");
+            let totalElement = document.getElementById("total");
+
+            liste.innerHTML = "";
+            let total = 0;
+
+            panier.forEach((produit, index) => {
+                total += produit.prix;
+
+                liste.innerHTML += `
+                    <li>
+                        ${produit.nom} - ${produit.prix} FCFA 
+                        <button onclick="supprimerProduit(${index})">❌</button>
+                    </li>
+                `;
+            });
+
+            totalElement.textContent = total;
+            document.getElementById("count").textContent = panier.length;
+        }
+
+        function supprimerProduit(index) {
+            panier.splice(index, 1);
+            sauvegarderPanier();
+            afficherPanier();
+        }
+
+        function payer() {
+            if (panier.length === 0) {
+                alert("Votre panier est vide !");
+                return;
+            }
+            alert("Paiement effectué avec succès 🎉");
+            panier = [];
+            sauvegarderPanier();
+            afficherPanier();
+        }
+
+        afficherPanier();
+    </script>
+
+</body>
+</html>
